@@ -1,0 +1,6 @@
+Moon Bakery / Comet bun / 4 credits
+Active=false TipCredits=0
+Order one Comet bun for 4 credits
+Type CONFIRM 79848 to proceed
+Unchanged
+Active=false TipCredits=0
