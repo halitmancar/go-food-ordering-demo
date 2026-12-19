@@ -1,0 +1,72 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "phase",
+    "guest",
+    "message",
+    "credits",
+    "audit",
+    "cards"
+  ],
+  "properties": {
+    "phase": {
+      "enum": [
+        "result",
+        "approval",
+        "selection"
+      ]
+    },
+    "guest": {
+      "enum": [
+        "luna",
+        "nova"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "credits": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "audit": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 8
+    },
+    "cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "text"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "catalog",
+              "basket",
+              "receipt",
+              "gate",
+              "note",
+              "approval",
+              "selection",
+              "error"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  }
+}

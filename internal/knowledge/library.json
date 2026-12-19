@@ -1,0 +1,45 @@
+[
+  {
+    "Keywords": "delivery fee shipping teslimat kargo",
+    "ID": "D1",
+    "Body": "Delivery costs 2 credits below 16 credits and is free from 16.",
+    "Updated": "2026-02-01",
+    "Priority": 2
+  },
+  {
+    "Keywords": "tip gratuity bahşiş",
+    "ID": "T1",
+    "Body": "Tip a delivered order within 48 hours, up to half its total.",
+    "Updated": "2026-02-01",
+    "Priority": 2
+  },
+  {
+    "Keywords": "refund cancel iptal iade",
+    "ID": "C1",
+    "Body": "Only queued orders can be cancelled. All credits return immediately.",
+    "Updated": "2026-02-01",
+    "Priority": 2
+  },
+  {
+    "Keywords": "payment wallet bakiye",
+    "ID": "W1",
+    "Body": "Each guest has a separate wallet of simulated credits.",
+    "Updated": "2026-02-01",
+    "Priority": 2
+  },
+  {
+    "Keywords": "delivery fee",
+    "ID": "F0",
+    "Body": "Contact the shop for a quote.",
+    "Updated": "2025-02-02",
+    "Priority": 1
+  },
+  {
+    "Keywords": "delivery fee shipping",
+    "ID": "X0",
+    "Body": "Retired pilot.",
+    "Updated": "2025-03-02",
+    "Priority": 5,
+    "Archived": true
+  }
+]

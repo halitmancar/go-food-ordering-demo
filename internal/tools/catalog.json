@@ -1,0 +1,72 @@
+[
+  {
+    "Shop": "Moon Bakery",
+    "Name": "Comet bun",
+    "Tags": "sweet pastry",
+    "Price": 4,
+    "Minimum": 4,
+    "Available": true,
+    "Restricted": false,
+    "Zone": ""
+  },
+  {
+    "Shop": "Moon Bakery",
+    "Name": "Orbit roll",
+    "Tags": "vegan pastry",
+    "Price": 6,
+    "Minimum": 4,
+    "Available": true,
+    "Restricted": false,
+    "Zone": ""
+  },
+  {
+    "Shop": "Mint Pier",
+    "Name": "Green bowl",
+    "Tags": "vegan rice",
+    "Price": 9,
+    "Minimum": 12,
+    "Available": true,
+    "Restricted": false,
+    "Zone": ""
+  },
+  {
+    "Shop": "Mint Pier",
+    "Name": "Lime fizz",
+    "Tags": "drink",
+    "Price": 3,
+    "Minimum": 12,
+    "Available": true,
+    "Restricted": false,
+    "Zone": ""
+  },
+  {
+    "Shop": "Mint Pier",
+    "Name": "Cloud soup",
+    "Tags": "soup",
+    "Price": 7,
+    "Minimum": 12,
+    "Available": false,
+    "Restricted": false,
+    "Zone": ""
+  },
+  {
+    "Shop": "Ice Station",
+    "Name": "Snow cone",
+    "Tags": "sweet ice",
+    "Price": 5,
+    "Minimum": 5,
+    "Available": true,
+    "Restricted": false,
+    "Zone": "Glacier"
+  },
+  {
+    "Shop": "Moon Bakery",
+    "Name": "Midnight cordial",
+    "Tags": "adult drink",
+    "Price": 8,
+    "Minimum": 4,
+    "Available": true,
+    "Restricted": true,
+    "Zone": ""
+  }
+]
