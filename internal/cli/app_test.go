@@ -1,4 +1,4 @@
-package main
+package cli
 
 import (
 	"bytes"
@@ -12,7 +12,7 @@ func TestCLI(t *testing.T) {
 		flags         []string
 		input, expect string
 	}{
-		{[]string{"-json", "-checkout", "-scenario", "weekend.json"}, "no\n", `"credits":28`},
+		{[]string{"-json", "-checkout", "-scenario", "../../weekend.json"}, "no\n", `"credits":28`},
 		{[]string{"-ask", "help fee"}, "", "D1:"},
 		{nil, "guest nova\nbuy midnight cordial\nno\nprofile\n", "14 credits"},
 		{nil, "buy 2 comet bun\nprofile\nno\norders\n", "Unchanged"},

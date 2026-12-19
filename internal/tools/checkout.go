@@ -23,6 +23,7 @@ func (a *Session) quote() (int, string, bool) {
 		}
 		d := menu[i]
 		if d.Restricted && !a.Verified {
+			a.Result.Kind = "gate"
 			return 0, "Age verification required", false
 		}
 		if n < 0 || n > 9 || !d.Available {

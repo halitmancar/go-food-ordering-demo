@@ -1,0 +1,16 @@
+[
+  {
+    "Name": "luna",
+    "Zone": "Harbor",
+    "Credits": 40,
+    "Bonus": 3,
+    "Verified": false
+  },
+  {
+    "Name": "nova",
+    "Zone": "Glacier",
+    "Credits": 14,
+    "Bonus": 3,
+    "Verified": true
+  }
+]

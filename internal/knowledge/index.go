@@ -1,15 +1,13 @@
 package knowledge
 
 import (
-	_ "embed"
 	"encoding/json"
+	"example.com/go-food-ordering-demo/internal/mock"
 	"fmt"
 	"strings"
 	"time"
 )
 
-//go:embed library.json
-var source []byte
 var Library []Article
 
 func parse(data []byte) ([]Article, error) {
@@ -31,9 +29,14 @@ func parse(data []byte) ([]Article, error) {
 	return docs, nil
 }
 func init() {
-	var err error
+	source, err := mock.Files.ReadFile("library.json")
+	if err != nil {
+		panic(err)
+	}
 	Library, err = parse(source)
 	if err != nil {
 		panic(err)
 	}
 }
+
+func Decode(data []byte) ([]Article, error) { return parse(data) }

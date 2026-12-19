@@ -62,6 +62,58 @@
           "text": {
             "type": "string",
             "minLength": 1
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "price": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tip": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bonus": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "wallet": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "status": {
+                "type": "string"
+              },
+              "dish": {
+                "type": "string"
+              },
+              "shop": {
+                "type": "string"
+              },
+              "expires": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              },
+              "available": {
+                "type": "boolean"
+              }
+            }
           }
         },
         "additionalProperties": false

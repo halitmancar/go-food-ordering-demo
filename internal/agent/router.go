@@ -1,12 +1,10 @@
 package agent
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"example.com/go-food-ordering-demo/internal/tools"
 	"fmt"
-	"io"
 	"net/http"
 	"slices"
 	"strings"
@@ -28,7 +26,7 @@ func (r *Router) Route(ctx context.Context, s *tools.Session, input string) (str
 	}
 	choices := s.Actions()
 	schema := object{"type": "object", "properties": object{"command": object{"type": "string", "enum": choices}}, "required": []string{"command"}, "additionalProperties": false}
-	prompt := fmt.Sprintf("Choose one operation. set ITEM QUANTITY replaces a cart quantity. repeat ID replaces cart. order proposes checkout. tip ORDER AMOUNT and cancel ORDER require separate approval. Use compose for multiple items when available. Use buy for a named dish and help for policies. Use outside for unrelated requests. Never approve. Use unknown if unclear. Handle Turkish and English. Menu:\n%s\nProfile: %s\nCart: %s\nOrders: %s\nPrevious requests and commands: %q\nRequest: %q", s.Read("menu"), s.Read("profile"), s.Read("cart"), s.Read("orders"), r.history, input)
+	prompt := fmt.Sprintf("Choose one operation. set ITEM QUANTITY replaces a cart quantity. repeat ID replaces cart. order proposes checkout. tip ORDER AMOUNT and cancel ORDER require separate approval. Use compose for multiple items when available. Use buy for a named dish. For policies inspect help first, then cite the full excerpt and source ID with a short answer. Use match for semantic search. Use outside for unrelated requests. Never approve. Use unknown if unclear. Handle Turkish and English. Menu:\n%s\nProfile: %s\nCart: %s\nOrders: %s\nPrevious requests and commands: %q\nRequest: %q", s.Read("menu"), s.Read("profile"), s.Read("cart"), s.Read("orders"), r.history, input)
 	var raw string
 	if model, cloud := strings.CutPrefix(r.model, "openai:"); cloud {
 		if r.key == "" || model == "" {
@@ -42,33 +40,10 @@ func (r *Router) Route(ctx context.Context, s *tools.Session, input string) (str
 			return "", err
 		}
 	} else {
-		body, err := json.Marshal(object{"model": r.model, "stream": false, "format": schema, "prompt": prompt})
+		var err error
+		raw, err = r.local(ctx, prompt, s, schema, choices)
 		if err != nil {
 			return "", err
-		}
-		req, err := http.NewRequestWithContext(ctx, "POST", "http://127.0.0.1:11434/api/generate", bytes.NewReader(body))
-		if err != nil {
-			return "", err
-		}
-		req.Header.Set("Content-Type", "application/json")
-		res, err := r.client.Do(req)
-		if err != nil {
-			return "", err
-		}
-		defer res.Body.Close()
-		if res.StatusCode != 200 {
-			return "", fmt.Errorf("local model HTTP %d", res.StatusCode)
-		}
-		var out struct{ Response string }
-		data, err := io.ReadAll(io.LimitReader(res.Body, 1<<20+1))
-		if err != nil || len(data) > 1<<20 || json.Unmarshal(data, &out) != nil {
-			return "", fmt.Errorf("invalid local response")
-		}
-		raw = out.Response
-		var errCheck error
-		raw, errCheck = verified(raw, choices)
-		if errCheck != nil {
-			return "", errCheck
 		}
 	}
 	cmd := raw
@@ -92,10 +67,12 @@ func loop(ctx context.Context, api *OpenAI, model, prompt string, s *tools.Sessi
 		}
 	}
 	lookup := object{"type": "object", "properties": object{"command": object{"type": "string", "enum": reads}}, "required": []string{"command"}, "additionalProperties": false}
-	defs := []object{composeTool(),
+	evidence := map[string]string{}
+	defs := []object{composeTool(), {"type": "function", "name": "match", "description": "Select dish IDs by meaning from the catalog for a search request.", "strict": true, "parameters": matchSchema()}, {"type": "function", "name": "cite", "description": "Answer a guide question after inspect using the source ID and exact excerpt.", "strict": true, "parameters": citationSchema()},
 		{"type": "function", "name": "inspect", "description": "Read shop or policy details before deciding. Use dispatch to finish.", "strict": true, "parameters": lookup},
 		{"type": "function", "name": "dispatch", "description": "Choose the final command for the terminal.", "strict": true, "parameters": schema},
 	}
+	defs = append(defs, transactionTools()...)
 	input := []any{object{"role": "user", "content": prompt}}
 	for turn := 0; turn < 5; turn++ {
 		result, err := api.Respond(ctx, object{"model": model, "store": false, "input": input, "parallel_tool_calls": false, "tool_choice": "required", "tools": defs})
@@ -107,6 +84,16 @@ func loop(ctx context.Context, api *OpenAI, model, prompt string, s *tools.Sessi
 			return "", fmt.Errorf("expected one tool call")
 		}
 		call := calls[0]
+		switch call.Name {
+		case "checkout", "gratuity", "void_order":
+			return transaction(call.Name, call.Arguments, s.Actions())
+		}
+		if call.Name == "match" {
+			return matched(call.Arguments)
+		}
+		if call.Name == "cite" {
+			return citation(call.Arguments, evidence)
+		}
 		if call.Name == "compose" {
 			return compose(call.Arguments)
 		}
@@ -120,7 +107,11 @@ func loop(ctx context.Context, api *OpenAI, model, prompt string, s *tools.Sessi
 		for _, item := range result.Output {
 			input = append(input, item)
 		}
-		input = append(input, object{"type": "function_call_output", "call_id": call.CallID, "output": s.Read(args["command"])})
+		resultText := s.Read(args["command"])
+		if strings.HasPrefix(args["command"], "help ") {
+			recordEvidence(evidence, resultText)
+		}
+		input = append(input, object{"type": "function_call_output", "call_id": call.CallID, "output": resultText})
 	}
 	return "", fmt.Errorf("tool turn limit reached")
 }

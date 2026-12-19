@@ -38,6 +38,9 @@ func (r ModelResponse) FunctionCalls() ([]FunctionCall, error) {
 		if err := json.Unmarshal(raw, &item); err != nil {
 			return nil, fmt.Errorf("decode response item: %w", err)
 		}
+		if item.Type != "function_call" && item.Type != "reasoning" {
+			return nil, fmt.Errorf("unexpected response item")
+		}
 		if item.Type == "function_call" {
 			calls = append(calls, item)
 		}
