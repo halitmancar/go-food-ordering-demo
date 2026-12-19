@@ -1,6 +1,15 @@
-Moon Bakery / Comet bun / 4 credits
-Active=false TipCredits=0
-Order one Comet bun for 4 credits
-Type CONFIRM 79848 to proceed
+1 Moon Bakery / Comet bun / 4 credits / sweet pastry / available=true
+2 Moon Bakery / Orbit roll / 6 credits / vegan pastry / available=true
+3 Mint Pier / Green bowl / 9 credits / vegan rice / available=true
+4 Mint Pier / Lime fizz / 3 credits / drink / available=true
+5 Mint Pier / Cloud soup / 7 credits / soup / available=false
+6 Ice Station / Snow cone / 5 credits / sweet ice / available=true
+2 Moon Bakery / Orbit roll / 6 credits / vegan pastry / available=true
+3 Mint Pier / Green bowl / 9 credits / vegan rice / available=true
+Mint Pier / 1x Green bowl / subtotal 9 + delivery 2 = 11 credits / minimum 12
+Mint Pier / 1x Green bowl, 1x Lime fizz / subtotal 12 + delivery 2 = 14 credits
+Buy Mint Pier / 1x Green bowl, 1x Lime fizz / subtotal 12 + delivery 2 = 14 credits. Type CONFIRM 84201 within two minutes or no.
 Unchanged
-Active=false TipCredits=0
+#1 delivered / 2x Comet bun / total 10 / tip 0
+luna / Harbor / 40 credits
+D1: Delivery costs 2 credits below 16 credits and is free from 16.

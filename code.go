@@ -2,9 +2,11 @@ package main
 
 import (
 	"crypto/rand"
+	"errors"
 	"fmt"
 	"math/big"
 	"sync"
+	"time"
 )
 
 // Never reissue a code during this process, even across users and actions. This
@@ -30,4 +32,37 @@ func newConfirmationCode() (string, error) {
 		}
 	}
 	return "", fmt.Errorf("confirmation code space unavailable")
+}
+
+var errConfirmationAttempts = errors.New("too many invalid confirmation attempts; wait five minutes before requesting another code")
+
+// One budget covers all actions and fresh proposals in this session. Issuing a
+// replacement code must not reset the budget and allow unlimited guessing.
+type confirmationAttempts struct {
+	mu       sync.Mutex
+	failures int
+	resetAt  time.Time
+}
+
+func (a *confirmationAttempts) check(now time.Time) error {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if !now.Before(a.resetAt) {
+		a.failures = 0
+		a.resetAt = time.Time{}
+	}
+	if a.failures >= 5 {
+		return errConfirmationAttempts
+	}
+	return nil
+}
+
+func (a *confirmationAttempts) reject(now time.Time) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.resetAt.IsZero() || !now.Before(a.resetAt) {
+		a.failures = 0
+		a.resetAt = now.Add(5 * time.Minute)
+	}
+	a.failures++
 }
